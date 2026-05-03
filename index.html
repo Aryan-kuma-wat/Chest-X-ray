@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chest X-Ray AI Analysis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <main class="container">
+        <header>
+            <h1>AI Radiology Assistant</h1>
+            <p>Upload a chest X-ray for instant DenseNet121 pathological analysis and AI explanation.</p>
+        </header>
+
+        <section id="errorSection" class="hidden" style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); color: #fca5a5; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+            <strong style="display: block; margin-bottom: 5px;">Validation Failed</strong>
+            <span id="errorText"></span>
+        </section>
+
+        <section id="warningSection" class="hidden" style="background: rgba(245, 158, 11, 0.1); border: 1px solid #f59e0b; color: #fbbf24; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+            <strong style="display: block; margin-bottom: 5px;">Warning: Non-Standard Image Detected</strong>
+            <span id="warningText"></span>
+        </section>
+
+        <section class="patient-form-section" id="patientFormSection">
+            <h2>Patient Information</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="patientName">Full Name</label>
+                    <input type="text" id="patientName" placeholder="e.g., John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="patientAge">Age</label>
+                    <input type="number" id="patientAge" placeholder="e.g., 45" required>
+                </div>
+                <div class="form-group">
+                    <label for="patientGender">Gender</label>
+                    <select id="patientGender" required>
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <label for="patientSymptoms">Symptoms / Clinical Notes</label>
+                    <textarea id="patientSymptoms" rows="3" placeholder="e.g., Persistent cough, shortness of breath..."></textarea>
+                </div>
+            </div>
+        </section>
+
+        <section class="upload-section" id="uploadSection">
+            <div class="dropzone" id="dropzone">
+                <input type="file" id="fileInput" accept="image/*" hidden>
+                <div class="dropzone-content">
+                    <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    <h3>Upload X-Ray Image</h3>
+                    <p>Drag & drop or click to browse</p>
+                </div>
+            </div>
+            <div id="imagePreviewContainer" class="hidden">
+                <img id="imagePreview" src="" alt="X-Ray Preview">
+                <div class="action-buttons">
+                    <button id="analyzeBtn" class="btn primary-btn">Analyze Scan</button>
+                    <button id="resetBtn" class="btn secondary-btn">Change Image</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="loadingSection" class="hidden">
+            <div class="loader"></div>
+            <p>Processing scan with TorchXRayVision and generating explanation...</p>
+        </section>
+
+        <section id="resultsSection" class="hidden glass-panel">
+            <div class="results-header">
+                <h2>Clinical Analysis Report</h2>
+                <button id="downloadPdfBtn" class="btn secondary-btn">
+                    <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Download PDF
+                </button>
+            </div>
+            
+            <div id="pdfContentArea">
+                <!-- Structured Report Layout -->
+                <div class="report-summary-bar">
+                    <div class="summary-item">
+                        <span class="label">Primary Finding</span>
+                        <span class="value" id="resTopDisease"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Confidence</span>
+                        <span class="value" id="resConfidence"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Risk Level</span>
+                        <span class="value badge" id="resRiskLevel"></span>
+                    </div>
+                </div>
+
+                <div class="report-main-content">
+                    <div class="clinical-card">
+                        <h3>Study Details</h3>
+                        <p id="resStudyDetails" class="explanation-text"></p>
+                        
+                        <h3 class="mt-4">Technique</h3>
+                        <p id="resTechnique" class="explanation-text"></p>
+                        
+                        <h3 class="mt-4">Findings</h3>
+                        <div id="resFindingsText" class="explanation-text"></div>
+                        
+                        <h3 class="mt-4">Impression</h3>
+                        <div id="resImpression" class="explanation-text" style="font-weight: 600; color: #0f172a;"></div>
+                        
+                        <div class="action-box mt-4">
+                            <h4>Recommendations</h4>
+                            <div id="resRecommendations"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="reference-card mt-4">
+                        <h4>Top Reference Pathologies (Raw Model Data)</h4>
+                        <div class="chart-container compact-chart" id="chartContainer">
+                            <!-- Bars injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="action-buttons mt-4" style="text-align: center;">
+                <button id="newScanBtn" class="btn primary-btn">New Patient Scan</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
