@@ -132,7 +132,7 @@ async def predict(
 
         # 4. Get LLM interpretation (with fallback timeout)
         patient_info = {
-            "name": patient_name,
+            # The name stays on this server; only these fields may go to Gemini.
             "age": patient_age,
             "gender": patient_gender,
             "symptoms": patient_symptoms
