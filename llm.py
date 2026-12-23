@@ -48,7 +48,6 @@ def _call_gemini(clinical_findings: list, patient_info: dict) -> dict:
     if patient_info:
         patient_context = f"""
         Patient Information:
-        - Name: {patient_info.get('name', 'Unknown')}
         - Age: {patient_info.get('age', 'Unknown')}
         - Gender: {patient_info.get('gender', 'Unknown')}
         - Symptoms: {patient_info.get('symptoms', 'None reported')}

@@ -15,8 +15,9 @@
 
     <main class="container">
         <header>
-            <h1>AI Radiology Assistant</h1>
-            <p>Upload a chest X-ray for instant DenseNet121 pathological analysis and AI explanation.</p>
+            <h1>Chest X-ray Analysis Demo</h1>
+            <p>Upload a chest X-ray to see scores from a pretrained DenseNet121 model.</p>
+            <p><strong>Learning project, not a medical device.</strong> Don't use it for medical decisions or upload real patient data.</p>
         </header>
 
         <section id="errorSection" class="hidden" style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); color: #fca5a5; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
@@ -81,7 +82,7 @@
 
         <section id="resultsSection" class="hidden glass-panel">
             <div class="results-header">
-                <h2>Clinical Analysis Report</h2>
+                <h2>Model Output</h2>
                 <button id="downloadPdfBtn" class="btn secondary-btn">
                     <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                     Download PDF
